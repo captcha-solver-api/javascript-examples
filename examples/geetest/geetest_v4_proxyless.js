@@ -1,0 +1,38 @@
+/**
+ * Solve GeeTest v4 without a customer proxy.
+ *
+ * How it works:
+ * STEP-01 - Configure the SDK client.
+ * STEP-02 - Create the SDK task.
+ * STEP-03 - Call SDK solve() and print its solution.
+ */
+
+import { fileURLToPath } from 'node:url';
+import { CaptchaClient, Tasks } from '@captcha-solver-api/javascript-sdk';
+import dotenv from 'dotenv';
+
+// STEP-01: Configure the SDK client.
+dotenv.config({ path: fileURLToPath(new URL('../../.env', import.meta.url)), quiet: true });
+const client = new CaptchaClient({ clientKey: process.env.CAPTCHA_API_KEY, timeout: 300000 });
+
+// STEP-02: Create the SDK task.
+const task = new Tasks.GeeTestProxyless({
+  websiteURL: process.env.GEETEST_V4_TARGET_URL,
+  version: 4,
+  initParameters: { captcha_id: process.env.GEETEST_V4_CAPTCHA_ID },
+  geetestApiServerSubdomain: process.env.GEETEST_V4_API_SUBDOMAIN || undefined,
+  userAgent: process.env.GEETEST_V4_USER_AGENT || undefined,
+  risk_type: process.env.GEETEST_V4_RISK_TYPE || undefined
+});
+
+// STEP-03: Call SDK solve() and print its solution.
+const solution = await client.solve(task);
+// Example SDK solution; illustrative values and abbreviated tokens.
+// {
+//   "captcha_id": "...",
+//   "lot_number": "...",
+//   "pass_token": "...",
+//   "gen_time": "1700000000",
+//   "captcha_output": "..."
+// }
+console.log(JSON.stringify(solution, null, 2));

@@ -1,43 +1,52 @@
 {
-    "name":  "captcha-solver-js-examples",
-    "version":  "1.0.0",
-    "description":  "Examples for the Captcha Solver API using the official JavaScript SDK",
-    "keywords":  [
-                     "captcha",
-                     "captcha-solver",
-                     "captcha-api",
-                     "recaptcha",
-                     "recaptcha-v2",
-                     "recaptcha-v3",
-                     "recaptcha-enterprise",
-                     "turnstile",
-                     "cloudflare-turnstile",
-                     "yandex-smartcaptcha",
-                     "geetest",
-                     "tencent-captcha",
-                     "image-to-text",
-                     "nodejs",
-                     "examples"
-                 ],
-    "homepage":  "https://captcha-solver.com/",
-    "repository":  {
-                       "type":  "git",
-                       "url":  "git+https://github.com/captcha-solver-api/javascript-examples.git"
-                   },
-    "bugs":  {
-                 "url":  "https://github.com/captcha-solver-api/javascript-examples/issues"
-             },
-    "scripts":  {
-                    "start":  "node examples/recaptcha_v2.js"
-                },
-    "dependencies":  {
-                         "dotenv":  "^16.4.5"
-                     },
-    "engines":  {
-                    "node":  "\u003e=18.0.0"
-                },
-    "author":  "",
-    "license":  "MIT",
-    "private":  true,
-    "type":  "module"
+  "name": "captcha-solver-js-examples",
+  "version": "1.0.0",
+  "description": "Standalone CAPTCHA examples using the official Captcha Solver JavaScript SDK",
+  "keywords": [
+    "captcha",
+    "captcha-solver",
+    "captcha-api",
+    "recaptcha",
+    "recaptcha-v2",
+    "recaptcha-v3",
+    "recaptcha-enterprise",
+    "turnstile",
+    "cloudflare-turnstile",
+    "yandex-smartcaptcha",
+    "geetest",
+    "tencent-captcha",
+    "image-to-text",
+    "nodejs",
+    "examples",
+    "friendly-captcha",
+    "yandex-kaleidoscope"
+  ],
+  "homepage": "https://captcha-solver.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/captcha-solver-api/javascript-examples.git"
+  },
+  "bugs": {
+    "url": "https://github.com/captcha-solver-api/javascript-examples/issues"
+  },
+  "scripts": {
+    "start": "node examples/recaptcha/recaptcha_v2_proxyless.js",
+    "check": "prettier --check examples scripts tests .github/workflows package.json package-lock.json .prettierrc.json README.md RUNNING.md DEVELOPMENT.md CONTRIBUTING.md && node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "format": "prettier --write examples scripts tests .github/workflows package.json package-lock.json .prettierrc.json README.md RUNNING.md DEVELOPMENT.md CONTRIBUTING.md"
+  },
+  "dependencies": {
+    "@captcha-solver-api/javascript-sdk": "^2.1.0",
+    "dotenv": "^18.0.9"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "acorn": "8.19.0",
+    "prettier": "3.10.2"
+  }
 }
