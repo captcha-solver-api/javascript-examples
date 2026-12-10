@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -29,7 +29,7 @@ after(() => {
   rmSync(temporary, { recursive: true, force: true });
 });
 
-function run(fixture, failure = '') {
+function run(fixture, failure = '', preload = resolve(root, 'tests/fake-transport.mjs')) {
   const env = {};
   for (const key of ['PATH', 'Path', 'SystemRoot', 'WINDIR', 'TEMP', 'TMP', 'HOME'])
     if (process.env[key] !== undefined) env[key] = process.env[key];
@@ -39,13 +39,10 @@ function run(fixture, failure = '') {
     EXAMPLE_TRACE: resolve(temporary, 'trace.json'),
     EXAMPLE_FAILURE: failure
   });
+  rmSync(env.EXAMPLE_TRACE, { force: true });
   const result = spawnSync(
     process.execPath,
-    [
-      '--import',
-      pathToFileURL(resolve(root, 'tests/fake-transport.mjs')).href,
-      resolve(sandbox, 'examples', fixture.file)
-    ],
+    ['--import', pathToFileURL(preload).href, resolve(sandbox, 'examples', fixture.file)],
     {
       cwd: temporary,
       env,
@@ -55,6 +52,7 @@ function run(fixture, failure = '') {
     }
   );
   assert.ifError(result.error);
+  assert(existsSync(env.EXAMPLE_TRACE), 'Test preload did not produce a fresh trace');
   const trace = JSON.parse(readFileSync(env.EXAMPLE_TRACE, 'utf8'));
   return { ...result, trace };
 }
@@ -107,20 +105,29 @@ test('missing API key fails before transport in every example', () => {
   }
 });
 
+test('a failed preload cannot reuse a previous execution trace', () => {
+  writeFileSync(resolve(temporary, 'trace.json'), JSON.stringify({ requests: [], prints: [] }));
+  assert.throws(() => run(cases[0], '', resolve(temporary, 'missing-preload.mjs')), /fresh trace/);
+});
+
 test('SDK errors propagate without creating replacement tasks', () => {
-  for (const name of ['recaptcha_v2', 'friendly_captcha', 'image_to_text_math']) {
+  for (const name of ['recaptcha_v2', 'friendly_captcha', 'image_to_text_math', 'balance']) {
     const fixture = cases.find((item) => item.name === name);
     for (const failure of ['api', 'http', 'network', 'timeout', 'json']) {
       const result = run(fixture, failure);
       assert.notEqual(result.status, 0, failure);
       assert.deepEqual(
         result.trace.requests.map((item) => item.endpoint),
-        ['createTask']
+        [fixture.endpoint === 'getBalance' ? 'getBalance' : 'createTask']
       );
       assert.deepEqual(result.trace.prints, []);
+      if (fixture.endpoint === 'getBalance') continue;
       const poll = run(fixture, 'poll-' + failure);
       assert.notEqual(poll.status, 0, failure);
-      assert.equal(poll.trace.requests.filter((item) => item.endpoint === 'createTask').length, 1);
+      assert.deepEqual(
+        poll.trace.requests.map((item) => item.endpoint),
+        ['createTask', 'getTaskResult']
+      );
       assert(poll.trace.requests.slice(1).every((item) => item.payload.taskId === 123));
       assert.deepEqual(poll.trace.prints, []);
     }

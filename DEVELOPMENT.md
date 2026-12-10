@@ -18,7 +18,7 @@ npm audit
 ```
 
 On PowerShell use `npm.cmd` if script execution policy blocks `npm.ps1`. Use `npm run format`
-to apply formatting. `npm run check` formats/checks syntax and structure without executing examples.
+to apply formatting. `npm run check` checks formatting, syntax and structure without executing examples.
 
 Tests run real scripts with the installed SDK in an isolated path containing spaces, from a foreign
 working directory. A test-only preload replaces fetch and blocks native HTTP/TCP connections.
