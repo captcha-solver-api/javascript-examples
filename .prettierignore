@@ -1,0 +1,10 @@
+node_modules/
+assets/
+LICENSE.md
+CODE_OF_CONDUCT.md
+.claude/
+.codex/
+.agents/
+.playwright-mcp/
+.env
+.env.*
